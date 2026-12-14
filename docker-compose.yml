@@ -1,0 +1,83 @@
+# Receipts: everything in one file.
+#
+#   db, redis, wrangler  -> Receipt Wrangler, which reads the photos (with Gemini) and stores the receipts
+#   app                  -> the Receipts app that people open on their phones
+#
+# Start it with ./install.sh the first time: it creates .env with fresh random secrets and sets things up.
+# By default both web pages listen on this machine only (127.0.0.1). See docs/INSTALL.md for how phones reach them.
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: wrangler
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Run ./install.sh first - it creates the .env file}
+      POSTGRES_DB: wrangler
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wrangler -d wrangler"]
+      interval: 10s
+      timeout: 10s
+      retries: 6
+
+  redis:
+    image: redis:alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 6
+
+  wrangler:
+    image: ${WRANGLER_IMAGE:-noah231515/receipt-wrangler:latest}
+    entrypoint: ./entrypoint.sh
+    restart: unless-stopped
+    environment:
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?Run ./install.sh first - it creates the .env file}
+      SECRET_KEY: ${SECRET_KEY:?Run ./install.sh first - it creates the .env file}
+      DB_USER: wrangler
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: wrangler
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_ENGINE: postgresql
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    volumes:
+      - ./data/wrangler/data:/app/receipt-wrangler-api/data
+      - ./data/wrangler/logs:/app/receipt-wrangler-api/logs
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${WRANGLER_PORT:-9082}:80"
+
+  app:
+    build: ./app
+    restart: unless-stopped
+    environment:
+      RW_URL: http://wrangler:80
+      DB_HOST: db
+      DB_NAME: wrangler
+      DB_USER: receipts_app_ro
+      APP_DB_PASS: ${APP_DB_PASS:?Run ./install.sh first - it creates the .env file}
+      APP_NAME: ${APP_NAME:-Receipts}
+      TZ_NAME: ${TZ_NAME:-Asia/Seoul}
+      CURRENCY_SYMBOL: ${CURRENCY_SYMBOL:-₩}
+      COOKIE_SECURE: ${COOKIE_SECURE:-auto}
+      LINK_WRANGLER: ${LINK_WRANGLER:-}
+      LINK_ANALYSIS: ${LINK_ANALYSIS:-}
+      KAKAO_REST_KEY: ${KAKAO_REST_KEY:-}
+      KAKAO_JS_KEY: ${KAKAO_JS_KEY:-}
+    volumes:
+      - ./data/app:/data
+      - ./custom:/custom:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${APP_PORT:-9090}:8080"

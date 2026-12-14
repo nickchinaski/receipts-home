@@ -1,0 +1,19 @@
+# Try the app without installing anything else: made-up receipts, no sign-in, nothing is kept.
+#
+#   docker compose -f docker-compose.demo.yml up --build
+#   then open  http://localhost:9091
+#
+# Everything you change in the demo is forgotten when it stops.
+services:
+  demo:
+    build: ./app
+    environment:
+      DEV_USER_ID: "1"
+      DEV_SAMPLE: "1"
+      APP_NAME: ${APP_NAME:-Receipts}
+      TZ_NAME: ${TZ_NAME:-Asia/Seoul}
+      COOKIE_SECURE: "0"
+    tmpfs:
+      - /data:uid=10001,gid=10001
+    ports:
+      - "127.0.0.1:${DEMO_PORT:-9091}:8080"

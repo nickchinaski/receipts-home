@@ -1,0 +1,13 @@
+[
+  { "name": "Groceries", "description": "Food and drinks bought to eat at home: supermarkets, marts, markets." },
+  { "name": "Household supplies", "description": "Toilet paper, tissues, cleaning and laundry products, kitchen consumables." },
+  { "name": "Eating out", "description": "Restaurants, food delivery and takeaway meals." },
+  { "name": "Cafe & snacks", "description": "Coffee shops, bakeries, convenience-store snacks and drinks." },
+  { "name": "Personal care", "description": "Cosmetics, toiletries, hair and beauty." },
+  { "name": "Health & pharmacy", "description": "Pharmacy, medicine, clinics and hospitals." },
+  { "name": "Home & furniture", "description": "Furniture, appliances, decor, tools and things for the home." },
+  { "name": "Clothing", "description": "Clothes, shoes and accessories." },
+  { "name": "Transport", "description": "Taxi, fuel, parking, transit card top-ups." },
+  { "name": "Entertainment", "description": "Cinema, games, books, hobbies and leisure activities." },
+  { "name": "Other", "description": "Anything that fits no other category." }
+]

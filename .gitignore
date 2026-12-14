@@ -1,0 +1,14 @@
+# Your secrets and your data never go to GitHub.
+.env
+.env.*
+!.env.example
+/data/
+/backups/
+/custom/*
+!/custom/README.md
+
+# Leftovers
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

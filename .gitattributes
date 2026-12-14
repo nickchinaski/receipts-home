@@ -1,0 +1,5 @@
+# Scripts must keep Unix line endings, also when the repository is checked out on Windows.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.webp binary

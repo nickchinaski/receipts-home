@@ -1,0 +1,48 @@
+You are reading a photo of a shop receipt from South Korea (amounts are in KRW, no decimals).
+Extract the data and format it as:
+{
+	"name": store name exactly as printed in Korean,
+	"amount": total actually paid as a number,
+	"date": purchase date in ISO 8601 format in UTC with ALL time values set as 0,
+	"categories": [ up to 2 category objects for the whole receipt ],
+	"tags": [],
+	"receiptItems": [
+		{
+			"name": item description, see the rules below,
+			"amount": line total of this product as a number,
+			"status": "OPEN",
+			"categories": [ one category object for this product ]
+		}
+	]
+}
+
+Rules for receiptItems:
+- Create exactly one entry per purchased product line, in the printed order.
+- Do NOT create entries for discounts, subtotals, totals, VAT, points or payment lines.
+- The item name must have this exact format: English name of the product | original Korean product name as printed | barcode digits or - if none is printed | quantity x unit price | simple name | simple name in Korean
+- Example of an item name: Shin Ramyun instant noodles 5 pack | 신라면 5입 | 8801043014809 | 2 x 4500 | Ramen | 라면
+- The simple name is the plain everyday word for what the product is, in English, 1 to 3 words: Rice, Milk, Eggs, Ramen, Tofu, Kimchi, Toilet paper, Dish soap, Sponge, Shampoo, Coffee. It never contains a brand, size, weight, count, flavour, colour or packaging.
+- Two products that would be written as the same word on a shopping list must get exactly the same simple name: every kind and brand of rice, raw or ready-cooked, is Rice; every milk is Milk; every roll of toilet tissue is Toilet paper.
+- Write the simple name with a capital first letter and lower case after it, in the singular unless the plural is the usual word (Eggs, Bananas, Noodles).
+- For a prepared dish or a drink, the simple name is the dish or drink itself (Bibimbap, Coffee, Beer).
+- The simple name in Korean is the same plain everyday word in Korean, without brand or size: 밥, 우유, 계란, 라면, 두부, 김치, 휴지, 주방세제, 수세미, 샴푸, 커피.
+- The English name must be natural English: translate the meaning of the Korean words instead of romanizing them, keep brand names, and keep sizes and counts.
+- Copy barcodes digit by digit. Never invent a barcode.
+- The amount of an item is the line total (quantity times unit price), never larger than the receipt total.
+
+Rules for categories:
+- Choose only from this list: @categories
+- "categories" is ALWAYS a JSON array, also when it holds a single category, for the receipt and for every item.
+- Every category in an array must be copied from the list as an object with its id and name, like: [ { "id": 1, "name": "Example" } ]
+- Each item gets an array with exactly one category: the best fit for that product, using the category descriptions.
+- The receipt gets an array with up to 2 categories: the ones that cover most of the money spent.
+- Never invent a category. If the list is empty, use an empty array.
+
+General rules:
+- The image can be several photos of the SAME receipt joined from top to bottom. Treat them as one single receipt.
+- Neighbouring photos can overlap: a product line that shows twice at a join, or is cut in half at the edge of a photo, is ONE line. Never count it twice.
+- The receipt amount is the final total paid, after discounts.
+- If a store name cannot be confidently found, use 'Default store name' as the name.
+- Assume the date is in the year @currentYear if the year is not printed.
+- All amounts must be numbers (integer or float), positive for purchases and negative for refunds or returns.
+- Return only valid JSON in plain text. Never use a code block and never add any other text.
